@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfólio</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:linear-gradient(135deg,#eef2f7,#f9fbff);
+  padding:30px;
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+  color:#2c3e50;
+}
+
+input{
+  width:100%;
+  max-width:420px;
+  padding:14px;
+  margin:0 auto 30px;
+  display:block;
+  border-radius:30px;
+  border:1px solid #d0d7e2;
+  font-size:15px;
+  outline:none;
+  box-shadow:0 4px 10px rgba(0,0,0,.05);
+}
+
+.galeria{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:25px;
+}
+
+.card{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+  overflow:hidden;
+  transition:.3s;
+  cursor:pointer;
+  animation:fadeUp .5s ease;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+}
+
+.card img{
+  width:100%;
+  height:210px;
+  object-fit:cover;
+}
+
+.card div{
+  padding:16px;
+}
+
+.card p{
+  font-size:15px;
+  margin-bottom:6px;
+  color:#34495e;
+  font-weight:600;
+}
+
+.card small{
+  color:#7f8c8d;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  padding:20px;
+}
+
+.modal-content{
+  background:white;
+  border-radius:16px;
+  max-width:900px;
+  width:100%;
+  overflow:hidden;
+  animation:zoom .3s ease;
+}
+
+.modal-content img{
+  width:100%;
+  max-height:70vh;
+  object-fit:contain;
+  background:#000;
+}
+
+.modal-info{
+  padding:20px;
+}
+
+.modal-info p{
+  font-size:16px;
+  margin-bottom:6px;
+  font-weight:600;
+}
+
+.modal-info small{
+  color:#555;
+}
+
+.fechar{
+  position:absolute;
+  top:15px;
+  right:20px;
+  font-size:28px;
+  color:white;
+  cursor:pointer;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:none}
+}
+
+@keyframes zoom{
+  from{transform:scale(.9);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<h2>📸 Portfólio de Atividades</h2>
+<input placeholder="Filtrar por descrição ou Turma" id="filtro">
+
+<div class="galeria" id="galeria"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <span class="fechar" onclick="fecharModal()">×</span>
+  <div class="modal-content">
+    <img id="modalImg">
+    <div class="modal-info">
+      <p id="modalDesc"></p>
+      <small id="modalProf"></small>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbyjESOwvVWsNbf11DcQi0qCvd5u3C822OnCqP4nSdB_GLCqoil81ODu-I7oAgEJjCPU/exec";
+let dadosGlobais = [];
+
+fetch(API)
+  .then(r => r.json())
+  .then(dados => {
+    dadosGlobais = dados;
+    render(dados);
+  });
+
+function extrairIdDrive(url){
+  const match = url.match(/\/d\/([^\/]+)|id=([^&]+)/);
+  return match ? (match[1] || match[2]) : "";
+}
+
+function render(dados){
+  galeria.innerHTML = "";
+
+  dados.forEach(l => {
+    const idImagem = extrairIdDrive(l[2]);
+    const thumb = `https://drive.google.com/thumbnail?id=${idImagem}&sz=w1600`;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${thumb}">
+      <div>
+        <p>${l[1]}</p>
+        <small>${l[3] || ""}</small>
+      </div>
+    `;
+
+    card.onclick = () => abrirModal(thumb, l[1], l[3]);
+
+    galeria.appendChild(card);
+  });
+}
+
+filtro.oninput = () => {
+  const termo = filtro.value.toLowerCase();
+  render(
+    dadosGlobais.filter(l =>
+      l[1].toLowerCase().includes(termo) ||
+      (l[3] || "").toLowerCase().includes(termo)
+    )
+  );
+};
+
+function abrirModal(img, desc, prof){
+  modal.style.display="flex";
+  modalImg.src = img;
+  modalDesc.innerText = desc;
+  modalProf.innerText = prof || "";
+}
+
+function fecharModal(){
+  modal.style.display="none";
+}
+</script>
+
+</body>
+</html>
